@@ -33,13 +33,11 @@
     line: '  bindIp: 0.0.0.0'
   notify: Restart MongoDB
 
-- name: Enable MongoDB authorization
+- name: Disable MongoDB authorization during user bootstrap
   ansible.builtin.blockinfile:
     path: /etc/mongod.conf
     marker: "# {mark} ANSIBLE MANAGED SECURITY"
-    block: |
-      security:
-        authorization: enabled
+    state: absent
   notify: Restart MongoDB
 
 - name: Start MongoDB
@@ -47,6 +45,9 @@
     name: mongod
     state: started
     enabled: true
+
+- name: Apply MongoDB configuration before creating the user
+  ansible.builtin.meta: flush_handlers
 
 - name: Wait for MongoDB
   ansible.builtin.wait_for:
@@ -64,4 +65,16 @@
     state: present
     login_host: 127.0.0.1
   no_log: true
+
+- name: Enable MongoDB authorization
+  ansible.builtin.blockinfile:
+    path: /etc/mongod.conf
+    marker: "# {mark} ANSIBLE MANAGED SECURITY"
+    block: |
+      security:
+        authorization: enabled
+  notify: Restart MongoDB
+
+- name: Apply MongoDB authorization configuration
+  ansible.builtin.meta: flush_handlers
 

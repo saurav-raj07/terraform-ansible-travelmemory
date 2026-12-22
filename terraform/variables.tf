@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region where the stack will be created."
   type        = string
-  default     = "ap-south-1"
+  default     = "ap-southeast-2"
 }
 
 variable "project_name" {
@@ -31,7 +31,7 @@ variable "private_subnet_cidr" {
 
 variable "availability_zone" {
   type    = string
-  default = "ap-south-1a"
+  default = "ap-southeast-2a"
 }
 
 variable "instance_type" {
@@ -60,8 +60,9 @@ variable "db_name" {
 }
 
 variable "db_username" {
-  type    = string
-  default = "traveladmin"
+  description = "MongoDB application username."
+  type        = string
+  default     = "traveladmin"
 }
 
 variable "db_password" {

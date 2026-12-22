@@ -5,5 +5,5 @@ frontend_port: 80
 mongo_port: 27017
 mongo_database: "travelmemory"
 mongo_username: "traveladmin"
-mongo_password: "change-me-in-inventory-or-use-vault"
+# Supplied securely by scripts/render-inventory.sh from Terraform output.
 

@@ -19,3 +19,15 @@ output "database_password" {
   sensitive = true
 }
 
+output "database_name" {
+  value = var.db_name
+}
+
+output "database_username" {
+  value = var.db_username
+}
+
+output "application_repository" {
+  value = var.app_repository
+}
+
