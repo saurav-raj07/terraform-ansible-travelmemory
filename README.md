@@ -97,46 +97,124 @@ terraform -chdir=terraform destroy
 
 Terraform asks for confirmation. I should type `yes` only after checking the resources that will be removed. The local project files, SSH keys, `terraform.tfvars`, Terraform state, and GitHub repository are not removed by this command.
 
-## Evidence preview
+## Complete evidence gallery
 
-The repository includes screenshots of the Terraform plan, AWS resources, and the deployed network layout in the [`evidence/`](evidence/) folder.
+The following screenshots document the complete Terraform, AWS, Ansible, and application deployment.
+
+### Terraform execution
 
 <div align="center">
   <table>
     <tr>
       <td><img src="evidence/Image13.png" alt="Terraform plan" width="100%"></td>
-      <td><img src="evidence/Image1.png" alt="EC2 instances" width="100%"></td>
+      <td><img src="evidence/Image14.png" alt="Terraform apply and key pair import" width="100%"></td>
     </tr>
     <tr>
       <td align="center"><b>Terraform plan</b></td>
-      <td align="center"><b>Web and database EC2 instances</b></td>
-    </tr>
-    <tr>
-      <td><img src="evidence/Image3.png" alt="VPC resource map" width="100%"></td>
-      <td><img src="evidence/Image4.png" alt="Public and private subnets" width="100%"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>VPC resource map</b></td>
-      <td align="center"><b>Public and private subnets</b></td>
-    </tr>
-    <tr>
-      <td><img src="evidence/Image15.png" alt="Successful Ansible playbook" width="100%"></td>
-      <td><img src="evidence/Image19.png" alt="TravelMemory homepage with saved trips" width="100%"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Successful Ansible deployment</b></td>
-      <td align="center"><b>Working TravelMemory application</b></td>
-    </tr>
-    <tr>
-      <td colspan="2"><img src="evidence/Image20.png" alt="Backend health and hello endpoint validation" width="70%"></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center"><b>Backend endpoint validation</b></td>
+      <td align="center"><b>Terraform apply</b></td>
     </tr>
   </table>
 </div>
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the complete evidence gallery and deployment report.
+### VPC and subnets
+
+<div align="center">
+  <table>
+    <tr>
+      <td><img src="evidence/Image2.png" alt="VPC list" width="100%"></td>
+      <td><img src="evidence/Image3.png" alt="VPC resource map" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>VPC list</b></td>
+      <td align="center"><b>VPC resource map</b></td>
+    </tr>
+    <tr>
+      <td><img src="evidence/Image4.png" alt="Subnet list" width="100%"></td>
+      <td><img src="evidence/Image5.png" alt="Public subnet details" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Public and private subnet list</b></td>
+      <td align="center"><b>Public subnet details</b></td>
+    </tr>
+    <tr>
+      <td colspan="2"><img src="evidence/Image7.png" alt="Private subnet details" width="70%"></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><b>Private subnet details</b></td>
+    </tr>
+  </table>
+</div>
+
+### Route tables and security groups
+
+<div align="center">
+  <table>
+    <tr>
+      <td><img src="evidence/Image11.png" alt="Private route table" width="100%"></td>
+      <td><img src="evidence/Image12.png" alt="Public route table" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Private route table</b></td>
+      <td align="center"><b>Public route table</b></td>
+    </tr>
+    <tr>
+      <td><img src="evidence/Image8.png" alt="Web security group" width="100%"></td>
+      <td><img src="evidence/Image9.png" alt="Database security group" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Web security group</b></td>
+      <td align="center"><b>Database security group</b></td>
+    </tr>
+  </table>
+</div>
+
+### EC2 and IAM
+
+<div align="center">
+  <table>
+    <tr>
+      <td><img src="evidence/Image1.png" alt="Web and database EC2 instances" width="100%"></td>
+      <td><img src="evidence/Image10.png" alt="EC2 IAM role permissions" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Web and database EC2 instances</b></td>
+      <td align="center"><b>EC2 IAM role and SSM policy</b></td>
+    </tr>
+  </table>
+</div>
+
+### Ansible and application validation
+
+<div align="center">
+  <table>
+    <tr>
+      <td><img src="evidence/Image15.png" alt="Successful Ansible playbook" width="100%"></td>
+      <td><img src="evidence/Image20.png" alt="Backend health and hello endpoint validation" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Successful Ansible deployment</b></td>
+      <td align="center"><b>Backend endpoint validation</b></td>
+    </tr>
+    <tr>
+      <td><img src="evidence/Image16.png" alt="TravelMemory homepage" width="100%"></td>
+      <td><img src="evidence/Image17.png" alt="TravelMemory add trip form" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>TravelMemory homepage</b></td>
+      <td align="center"><b>Add trip form</b></td>
+    </tr>
+    <tr>
+      <td><img src="evidence/Image18.png" alt="Saved trip details" width="100%"></td>
+      <td><img src="evidence/Image19.png" alt="Homepage showing saved trips" width="100%"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Successfully saved trip details</b></td>
+      <td align="center"><b>Saved trips displayed on homepage</b></td>
+    </tr>
+  </table>
+</div>
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the detailed deployment report.
 
 Never commit `terraform/terraform.tfvars`, SSH private keys, or generated inventory containing host details. The `.gitignore` is configured for these files. The `public_key_path` may point to a local `.pub` file; the private key is used later by Ansible and must remain local.
 
