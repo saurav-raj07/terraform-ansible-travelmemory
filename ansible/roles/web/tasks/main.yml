@@ -1,0 +1,105 @@
+---
+- name: Install web dependencies
+  ansible.builtin.apt:
+    name:
+      - git
+      - nginx
+      - curl
+      - build-essential
+    state: present
+    update_cache: true
+
+- name: Install Node.js 20
+  ansible.builtin.shell: |
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    apt-get install -y nodejs
+  args:
+    creates: /usr/bin/node
+
+- name: Install PM2
+  community.general.npm:
+    name: pm2
+    global: true
+    state: present
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Clone TravelMemory
+  ansible.builtin.git:
+    repo: "{{ app_repository }}"
+    dest: "{{ app_dir }}"
+    version: main
+    force: true
+  become_user: ubuntu
+
+- name: Install backend dependencies
+  community.general.npm:
+    path: "{{ app_dir }}/backend"
+    production: true
+
+- name: Configure backend environment
+  ansible.builtin.template:
+    src: backend.env.j2
+    dest: "{{ app_dir }}/backend/.env"
+    owner: ubuntu
+    group: ubuntu
+    mode: '0600'
+  notify: Restart TravelMemory backend
+
+- name: Install frontend dependencies
+  community.general.npm:
+    path: "{{ app_dir }}/frontend"
+
+- name: Configure frontend environment
+  ansible.builtin.template:
+    src: frontend.env.j2
+    dest: "{{ app_dir }}/frontend/.env"
+    owner: ubuntu
+    group: ubuntu
+    mode: '0600'
+
+- name: Build frontend
+  ansible.builtin.command: npm run build
+  args:
+    chdir: "{{ app_dir }}/frontend"
+  become_user: ubuntu
+
+- name: Configure Nginx
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/travelmemory
+    mode: '0644'
+  notify: Reload Nginx
+
+- name: Enable Nginx site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/travelmemory
+    dest: /etc/nginx/sites-enabled/travelmemory
+    state: link
+  notify: Reload Nginx
+
+- name: Remove default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Start backend with PM2
+  ansible.builtin.command: pm2 start index.js --name travelmemory-backend
+  args:
+    chdir: "{{ app_dir }}/backend"
+  become_user: ubuntu
+  register: pm2_start
+  failed_when: pm2_start.rc != 0 and 'already' not in (pm2_start.stderr | lower)
+  changed_when: pm2_start.rc == 0
+
+- name: Persist PM2 process list
+  ansible.builtin.command: pm2 save
+  become_user: ubuntu
+

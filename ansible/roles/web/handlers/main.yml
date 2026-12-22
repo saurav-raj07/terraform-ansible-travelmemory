@@ -1,0 +1,11 @@
+---
+- name: Restart TravelMemory backend
+  ansible.builtin.command: pm2 restart travelmemory-backend
+  become_user: ubuntu
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+    enabled: true
+

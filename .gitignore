@@ -1,0 +1,11 @@
+.terraform/
+terraform/terraform.tfvars
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+ansible/inventory/hosts.ini
+*.retry
+.DS_Store
+*.pem
+*.key
+

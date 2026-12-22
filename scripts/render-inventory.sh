@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+web_ip="$(terraform -chdir="${project_root}/terraform" output -raw web_public_ip)"
+db_ip="$(terraform -chdir="${project_root}/terraform" output -raw database_private_ip)"
+key_file="${TRAVEL_MEMORY_SSH_KEY:-$HOME/.ssh/travel-memory.pem}"
+
+mkdir -p "${project_root}/ansible/inventory"
+cat > "${project_root}/ansible/inventory/hosts.ini" <<EOF
+[web]
+web-server ansible_host=${web_ip}
+
+[database]
+database-server ansible_host=${db_ip} ansible_ssh_common_args='-o ProxyJump=ubuntu@${web_ip}'
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=${key_file}
+EOF
+
+echo "Wrote ${project_root}/ansible/inventory/hosts.ini"
+

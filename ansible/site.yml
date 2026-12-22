@@ -1,0 +1,13 @@
+---
+- name: Configure the private MongoDB server
+  hosts: database
+  become: true
+  roles:
+    - database
+
+- name: Deploy the MERN web application
+  hosts: web
+  become: true
+  roles:
+    - web
+
