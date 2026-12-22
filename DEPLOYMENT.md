@@ -41,28 +41,23 @@ My completed work can be summarized as follows:
 
 ## 2. Application and infrastructure design
 
+The architecture diagram is also available in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+```mermaid
+flowchart LR
+    Browser[User browser] -->|HTTP :80| Web[Public web EC2<br/>Nginx + React + Node.js/PM2]
+    Web -->|Private :27017| DB[Private database EC2<br/>MongoDB]
+    Admin[Local Terraform and Ansible machine] -->|SSH and proxy access| Web
+    Web -->|SSH proxy| DB
+    NAT[NAT Gateway] -->|Outbound package access| DB
+```
+
 The application is deployed across two EC2 instances:
 
 - The web server is in the public subnet. It runs Nginx, the React frontend, and the Node.js backend.
 - The database server is in the private subnet. It runs MongoDB and does not have a public IP address.
 - The database server is reachable only from the web server security group.
 - I used the web server as an SSH jump host when Ansible connected to the private database server.
-
-```text
-Internet
-   |
-Internet Gateway
-   |
-Public subnet
-   Web EC2: Nginx + React + Node.js/PM2
-   |
-   | private network
-   |
-Private subnet
-   Database EC2: MongoDB
-   ^
-NAT Gateway for private-subnet outbound access
-```
 
 ## 3. Terraform implementation
 

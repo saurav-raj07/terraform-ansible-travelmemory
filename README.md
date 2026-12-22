@@ -15,17 +15,29 @@ The detailed deployment report is available in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Architecture
 
-```text
-Internet
-   |
-Internet Gateway
-   |
-Public subnet: web EC2 (Nginx + React + Node/PM2)
-   |
-Private subnet: MongoDB EC2
-   ^
-NAT Gateway (private egress for package installation)
+The complete diagram is available in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+```mermaid
+flowchart LR
+    Browser[User browser] -->|HTTP :80| IGW[Internet Gateway]
+
+    subgraph VPC[tm-vpc - 10.20.0.0/16]
+        subgraph Public[Public subnet - 10.20.1.0/24]
+            Web[tm-web EC2<br/>Nginx + React + Node.js/PM2]
+        end
+        subgraph Private[Private subnet - 10.20.2.0/24]
+            DB[tm-database EC2<br/>MongoDB]
+        end
+        NAT[NAT Gateway]
+    end
+
+    IGW --> Web
+    Web -->|Private :27017| DB
+    Private --> NAT
+    NAT --> IGW
 ```
+
+The web server is public, while MongoDB is private and reachable only from the web server security group.
 
 The database is never exposed to the internet. SSH to the web host is restricted to `admin_cidr`; MongoDB is reachable only from the web security group.
 
