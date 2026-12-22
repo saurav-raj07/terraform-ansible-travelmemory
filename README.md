@@ -33,7 +33,7 @@ The database is never exposed to the internet. SSH to the web host is restricted
 - AWS CLI configured locally: `aws configure`.
 - Terraform 1.5+.
 - Ansible 2.14+ with the `community.general` collection.
-- An EC2 key pair in the target AWS region and its local private key.
+- An SSH key pair. Terraform uploads only the public key to AWS; keep the private key on your local machine.
 - Your public IP in CIDR form, for example `203.0.113.10/32`.
 
 ## Deploy
@@ -81,7 +81,7 @@ ansible-playbook ansible/site.yml --check
 terraform -chdir=terraform destroy
 ```
 
-Never commit `terraform/terraform.tfvars`, SSH private keys, or generated inventory containing host details. The `.gitignore` is configured for these files.
+Never commit `terraform/terraform.tfvars`, SSH private keys, or generated inventory containing host details. The `.gitignore` is configured for these files. The `public_key_path` may point to a local `.pub` file; the private key is used later by Ansible and must remain local.
 
 ## Assignment deliverables checklist
 

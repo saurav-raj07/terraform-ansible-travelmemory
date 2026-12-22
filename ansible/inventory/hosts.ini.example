@@ -7,4 +7,5 @@ database-server ansible_host=PRIVATE_DATABASE_IP ansible_ssh_common_args='-o Pro
 [all:vars]
 ansible_user=ubuntu
 ansible_ssh_private_key_file=~/.ssh/travel-memory.pem
+mongo_password=replace-with-the-value-from-terraform-tfvars
 

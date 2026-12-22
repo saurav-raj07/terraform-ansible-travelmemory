@@ -14,3 +14,8 @@ output "application_url" {
   value = "http://${aws_instance.web.public_ip}"
 }
 
+output "database_password" {
+  value     = var.db_password
+  sensitive = true
+}
+
