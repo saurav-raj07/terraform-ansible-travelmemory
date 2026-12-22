@@ -21,10 +21,14 @@ resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
+
+  tags = { Name = "tm-vpc" }
 }
 
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
+
+  tags = { Name = "tm-igw" }
 }
 
 resource "aws_subnet" "public" {
@@ -32,22 +36,30 @@ resource "aws_subnet" "public" {
   cidr_block              = var.public_subnet_cidr
   availability_zone       = var.availability_zone
   map_public_ip_on_launch = true
+
+  tags = { Name = "tm-public-subnet" }
 }
 
 resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.private_subnet_cidr
   availability_zone = var.availability_zone
+
+  tags = { Name = "tm-private-subnet" }
 }
 
 resource "aws_eip" "nat" {
   domain = "vpc"
+
+  tags = { Name = "tm-nat-eip" }
 }
 
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public.id
   depends_on    = [aws_internet_gateway.main]
+
+  tags = { Name = "tm-nat" }
 }
 
 resource "aws_route_table" "public" {
@@ -57,6 +69,8 @@ resource "aws_route_table" "public" {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.main.id
   }
+
+  tags = { Name = "tm-public-rt" }
 }
 
 resource "aws_route_table" "private" {
@@ -66,6 +80,8 @@ resource "aws_route_table" "private" {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.main.id
   }
+
+  tags = { Name = "tm-private-rt" }
 }
 
 resource "aws_route_table_association" "public" {
@@ -81,12 +97,16 @@ resource "aws_route_table_association" "private" {
 resource "aws_key_pair" "deployer" {
   key_name   = var.key_name
   public_key = file(var.public_key_path)
+
+  tags = { Name = "tm-ssh-key" }
 }
 
 resource "aws_security_group" "web" {
   name        = "${var.project_name}-web"
   description = "Public web server access"
   vpc_id      = aws_vpc.main.id
+
+  tags = { Name = "tm-web-sg" }
 
   ingress {
     description = "HTTP"
@@ -125,6 +145,8 @@ resource "aws_security_group" "database" {
   description = "Private MongoDB access"
   vpc_id      = aws_vpc.main.id
 
+  tags = { Name = "tm-db-sg" }
+
   ingress {
     description     = "MongoDB from web server"
     from_port       = 27017
@@ -152,6 +174,8 @@ resource "aws_security_group" "database" {
 resource "aws_iam_role" "ec2" {
   name = "${var.project_name}-ec2-role"
 
+  tags = { Name = "tm-iam-role" }
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -170,6 +194,8 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 resource "aws_iam_instance_profile" "ec2" {
   name = "${var.project_name}-ec2-profile"
   role = aws_iam_role.ec2.name
+
+  tags = { Name = "tm-profile" }
 }
 
 resource "aws_instance" "web" {
