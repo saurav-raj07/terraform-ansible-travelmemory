@@ -8,6 +8,37 @@ Terraform was used to create the AWS infrastructure, including the VPC, subnets,
 
 The AWS region used for this deployment was `ap-southeast-2` (Sydney).
 
+## Assignment summary
+
+My completed work can be summarized as follows:
+
+- Infrastructure: created with Terraform on AWS.
+- Configuration management: completed with Ansible.
+- Web server: Ubuntu EC2 instance in a public subnet.
+- Database server: Ubuntu EC2 instance in a private subnet.
+- Database: MongoDB configured with authentication.
+- Backend: Node.js application running with PM2.
+- Frontend: React application built and served by Nginx.
+- Networking: VPC, public/private subnets, Internet Gateway, NAT Gateway, and route tables configured.
+- Validation: successfully created and displayed a trip through the deployed application.
+
+## Assignment requirement mapping
+
+| Assignment requirement | My implementation | Evidence |
+| --- | --- | --- |
+| Initialize Terraform for AWS | Terraform provider and version configuration | Terraform execution screenshots |
+| Create VPC and subnets | One VPC, one public subnet, and one private subnet | VPC and subnet screenshots |
+| Configure Internet Gateway and NAT Gateway | Public Internet Gateway and private-subnet NAT Gateway | VPC resource map and route table screenshots |
+| Configure route tables | Public route through the Internet Gateway and private route through the NAT Gateway | Route table screenshots |
+| Launch two EC2 instances | Public web instance and private database instance | EC2 screenshot |
+| Configure security groups | Web access and restricted database access | Security group screenshots |
+| Configure IAM for EC2 | EC2 role, instance profile, and Systems Manager policy | IAM screenshot |
+| Output the web server IP | Terraform outputs include the public IP and application URL | Terraform output/evidence |
+| Configure Ansible connectivity | Local Ansible control node with SSH proxy access to the private server | Ansible ping output |
+| Configure the web server | Node.js, npm, Nginx, PM2, backend, and frontend | Ansible playbook output |
+| Configure the database server | MongoDB installation, user creation, and authorization | Ansible playbook output |
+| Deploy and validate the application | Created trip successfully displayed in the application | Browser screenshots |
+
 ## 2. Application and infrastructure design
 
 The application is deployed across two EC2 instances:
@@ -54,7 +85,16 @@ All taggable resources use the common tags `Project`, `ManagedBy`, and `Environm
 
 ## 4. Terraform deployment steps
 
-I configured AWS locally and created a local `terraform/terraform.tfvars` file from the example file. The variables included the AWS region, availability zone, EC2 key name, public key path, administrator CIDR, MongoDB username, and MongoDB password.
+I configured AWS locally and created a local `terraform/terraform.tfvars` file from the example file.
+
+The variables I configured were:
+
+- AWS region and availability zone.
+- EC2 key pair name.
+- Local public SSH key path.
+- Administrator CIDR for SSH access.
+- MongoDB username.
+- MongoDB password.
 
 The private SSH key was kept on my local machine and was not added to the repository.
 
@@ -104,13 +144,36 @@ The Ansible connectivity test returned `pong` for both the web server and databa
 
 ### Database configuration
 
-Ansible installed MongoDB on the private server, configured it to listen on the private network, created the application user, and enabled authorization. The application database credentials were passed through the generated inventory and were not stored in the tracked Ansible variables file.
+Ansible performed the following database tasks:
+
+- Installed MongoDB and its prerequisites.
+- Added the MongoDB package repository.
+- Configured MongoDB to listen on the private network.
+- Temporarily disabled authorization during first-user bootstrap.
+- Created or updated the application database user.
+- Enabled MongoDB authorization after the user was created.
+- Passed the database credentials through the generated inventory.
+
+The application credentials were not stored in the tracked Ansible variables file.
 
 ### Web server configuration
 
-Ansible installed Node.js, npm, Nginx, and PM2. It cloned the TravelMemory repository, installed backend and frontend dependencies, created the backend and frontend environment files, built the React frontend, configured Nginx, and started the Node.js backend with PM2.
+Ansible performed the following web-server tasks:
 
-Nginx serves the React application and proxies `/trip` and `/hello` requests to the backend on port 3001. The backend CORS configuration allows the deployed web server origin.
+- Installed Git, Nginx, curl, and build tools.
+- Installed Node.js 20 and npm.
+- Installed PM2 globally.
+- Cloned the TravelMemory repository.
+- Installed backend and frontend dependencies.
+- Created the backend environment file with the MongoDB connection string.
+- Created the frontend environment file with the deployed backend origin.
+- Built the React frontend.
+- Configured Nginx to serve the frontend.
+- Configured Nginx to proxy `/trip` and `/hello` requests to port 3001.
+- Started the Node.js backend with PM2.
+
+The backend CORS configuration allows the deployed web-server origin.
+
 
 ## 6. Validation
 
@@ -121,7 +184,15 @@ curl http://<web-public-ip>/health
 curl http://<web-public-ip>/hello
 ```
 
-I also opened the application in Chrome, created a Delhi trip, and opened the trip details page. The trip was displayed successfully, confirming that the frontend, backend, and MongoDB were communicating correctly.
+- Both EC2 hosts returned `pong` from the Ansible connectivity test.
+- The Ansible playbook completed with `failed=0` for both hosts.
+- The backend health endpoint was tested with `/health`.
+- The backend response endpoint was tested with `/hello`.
+- I opened the application in Chrome using the web server public IP.
+- I created a Dubai trip through the frontend.
+- The application displayed a successful-save message.
+- The saved trip appeared on the homepage and details page.
+- This confirmed that the frontend, backend, and MongoDB were communicating correctly.
 
 ## 7. Evidence to attach before submission
 
@@ -238,18 +309,12 @@ The following screenshots document the Terraform deployment and AWS resources.
   </table>
 </div>
 
-### Final evidence checklist
+The deployed backend was also validated from my local machine:
 
-- [x] Terraform plan and apply evidence.
-- [x] VPC and subnet evidence.
-- [x] Route table and gateway evidence.
-- [x] Security group evidence.
-- [x] EC2 and IAM evidence.
-- [x] Successful Ansible playbook output.
-- [x] Browser screenshot of the TravelMemory homepage.
-- [x] Browser screenshot of the add-trip form.
-- [x] Browser screenshot of the created trip details page.
-- [x] Browser screenshot showing saved trips on the homepage.
+<div align="center">
+  <img src="evidence/Image20.png" alt="Backend health and hello endpoint validation" width="70%">
+  <p><b>Health endpoint returned HTTP 200 and the hello endpoint returned Hello World!</b></p>
+</div>
 
 ## 8. Security considerations
 
@@ -258,9 +323,21 @@ The following screenshots document the Terraform deployment and AWS resources.
 - SSH to the web server is restricted to my administrator CIDR.
 - The private SSH key is kept on my local machine and is not committed to GitHub.
 - `terraform/terraform.tfvars` and the generated Ansible inventory are excluded by `.gitignore`.
-- The deployment currently uses HTTP and therefore the browser displays a “Not Secure” warning. HTTPS would require a domain name and TLS certificate.
+- The deployment currently uses HTTP, so the browser displays a “Not Secure” warning.
+- HTTPS would require a domain name and TLS certificate.
 
-## 9. Cleanup
+## 9. Final result
+
+The final deployed solution achieved the assignment objective:
+
+- Terraform created the AWS infrastructure.
+- Ansible configured both EC2 servers.
+- MongoDB stored the trip data.
+- The Node.js backend handled the API requests.
+- Nginx served the React frontend.
+- I successfully created and viewed trips through the public application URL.
+
+## 10. Cleanup
 
 After I finish collecting the assignment evidence, I can remove the AWS resources managed by this Terraform project. This removes the VPC, public and private subnets, route tables, Internet Gateway, NAT Gateway, Elastic IP, security groups, EC2 instances, IAM resources, and Terraform-managed key pair.
 

@@ -127,18 +127,16 @@ The repository includes screenshots of the Terraform plan, AWS resources, and th
       <td align="center"><b>Successful Ansible deployment</b></td>
       <td align="center"><b>Working TravelMemory application</b></td>
     </tr>
+    <tr>
+      <td colspan="2"><img src="evidence/Image20.png" alt="Backend health and hello endpoint validation" width="70%"></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><b>Backend endpoint validation</b></td>
+    </tr>
   </table>
 </div>
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the complete evidence gallery and deployment report.
 
 Never commit `terraform/terraform.tfvars`, SSH private keys, or generated inventory containing host details. The `.gitignore` is configured for these files. The `public_key_path` may point to a local `.pub` file; the private key is used later by Ansible and must remain local.
-
-## Assignment deliverables checklist
-
-- [x] Terraform scripts for AWS infrastructure setup.
-- [x] Ansible playbooks for configuration and MERN deployment.
-- [x] Security groups, private database subnet, and SSH hardening defaults.
-- [x] README documenting the implementation and deployment flow.
-- [x] Add screenshots of the successful AWS deployment before submission.
 
