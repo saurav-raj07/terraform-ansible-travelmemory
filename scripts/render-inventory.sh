@@ -13,7 +13,7 @@ cat > "${project_root}/ansible/inventory/hosts.ini" <<EOF
 web-server ansible_host=${web_ip}
 
 [database]
-database-server ansible_host=${db_ip} ansible_ssh_common_args='-o ProxyJump=ubuntu@${web_ip}'
+database-server ansible_host=${db_ip} ansible_ssh_common_args='-o ProxyCommand="ssh -i ${key_file} -o StrictHostKeyChecking=no -W %h:%p ubuntu@${web_ip}"'
 
 [all:vars]
 ansible_user=ubuntu
